@@ -56,34 +56,30 @@ export default function AdsIntelligencePage() {
 
   return (
     <AppShell
-      title="ThreeArrow Ads & Q-Commerce Intelligence"
+      title="Q-Commerce Ads Guard"
       subtitle="Live dark-store availability, OOS ad-spend protection, competitor pricing & share of search"
       actions={
         <button
           onClick={runLiveScrape}
           disabled={scraping}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-semibold text-xs transition"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#111315] hover:bg-[#262a2e] disabled:opacity-50 text-white font-medium text-xs transition"
         >
-          {scraping ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Radar className="h-4 w-4" />
-          )}
+          {scraping ? <Loader2 className="h-4 w-4 animate-spin" /> : <Radar className="h-4 w-4" />}
           Run Live Q-Commerce Scrape
         </button>
       }
     >
       <div className="space-y-6">
         {banner && (
-          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-300">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900">
             {banner}
           </div>
         )}
 
-        <div className="rounded-xl border border-slate-800 bg-[#0b1120] overflow-hidden">
+        <div className="rounded-2xl border border-[#e6e4dc] bg-white overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-900/90 text-xs uppercase tracking-wider text-slate-400 border-b border-slate-800">
+              <thead className="bg-[#faf9f6] text-[11px] font-mono uppercase tracking-wider text-[#6e737b] border-b border-[#e6e4dc]">
                 <tr>
                   <th className="px-5 py-3.5">SKU & Product</th>
                   <th className="px-5 py-3.5">Channel / Region</th>
@@ -94,74 +90,76 @@ export default function AdsIntelligencePage() {
                   <th className="px-5 py-3.5">Search Rank</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80">
+              <tbody className="divide-y divide-[#eceae2]">
                 {metrics.map((m) => (
-                  <tr key={m.id} className="hover:bg-slate-900/50 transition">
+                  <tr key={m.id} className="hover:bg-[#faf9f6] transition">
                     <td className="px-5 py-4">
-                      <div className="font-mono text-xs font-semibold text-white">{m.skuCode}</div>
-                      <div className="text-xs text-slate-400">{m.productName}</div>
+                      <div className="font-mono text-xs font-semibold text-[#111315]">{m.skuCode}</div>
+                      <div className="text-xs text-[#6e737b]">{m.productName}</div>
                     </td>
                     <td className="px-5 py-4">
-                      <div className="text-slate-200 font-medium">{m.channel}</div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-[#111315] font-medium">{m.channel}</div>
+                      <div className="text-xs text-[#6e737b]">
                         {m.region} · {formatRelativeTime(m.lastScrapedAt)}
                       </div>
                     </td>
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-2">
-                        <div className="w-20 h-2 rounded-full bg-slate-800 overflow-hidden">
+                        <div className="w-20 h-2 rounded-full bg-[#eceae2] overflow-hidden">
                           <div
                             className={`h-full rounded-full ${
                               m.availabilityPct < 25
-                                ? "bg-rose-500"
+                                ? "bg-rose-600"
                                 : m.availabilityPct < 50
-                                ? "bg-amber-400"
-                                : "bg-emerald-400"
+                                ? "bg-amber-500"
+                                : "bg-emerald-600"
                             }`}
                             style={{ width: `${m.availabilityPct}%` }}
                           />
                         </div>
-                        <span className="text-xs font-semibold text-slate-200">
+                        <span className="text-xs font-mono font-semibold text-[#111315]">
                           {m.availabilityPct}%
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-500 mt-0.5">{m.stockStatus}</div>
+                      <div className="text-[11px] text-[#6e737b] mt-0.5">{m.stockStatus}</div>
                     </td>
                     <td className="px-5 py-4">
-                      <div className="font-medium text-slate-200">
+                      <div className="font-mono font-medium text-[#111315]">
                         {formatINR(m.dailyAdSpend)}/day
                       </div>
-                      <div className="text-xs text-slate-400">{m.roas.toFixed(1)}x ROAS</div>
+                      <div className="text-xs text-[#6e737b]">{m.roas.toFixed(1)}x ROAS</div>
                     </td>
                     <td className="px-5 py-4">
                       {m.adStatus === "PAUSED_OOS" ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-                          <PauseCircle className="h-3.5 w-3.5 text-amber-400" />
+                        <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                          <PauseCircle className="h-3.5 w-3.5 text-amber-600" />
                           PAUSED (OOS GUARD)
                         </span>
                       ) : m.availabilityPct < 35 ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
                           <ShieldAlert className="h-3.5 w-3.5" />
                           BURNING ON OOS
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           ACTIVE & HEALTHY
                         </span>
                       )}
                     </td>
                     <td className="px-5 py-4 text-xs">
-                      <div className="text-slate-200 font-medium">{formatINR(m.brandPrice)}</div>
-                      <div className="text-slate-500">
+                      <div className="text-[#111315] font-mono font-medium">
+                        {formatINR(m.brandPrice)}
+                      </div>
+                      <div className="text-[#6e737b]">
                         {m.competitorName}: {formatINR(m.competitorPrice)}
                       </div>
                     </td>
                     <td className="px-5 py-4">
-                      <span className="font-mono text-xs font-semibold text-white">
+                      <span className="font-mono text-xs font-semibold text-[#111315]">
                         #{m.searchRank}
                       </span>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-[11px] text-[#6e737b]">
                         {m.buyBoxWon ? "Buy Box Won" : "Lost Buy Box"}
                       </div>
                     </td>

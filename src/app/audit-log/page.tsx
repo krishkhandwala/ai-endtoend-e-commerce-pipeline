@@ -31,18 +31,18 @@ export default function AuditLogPage() {
 
   return (
     <AppShell
-      title="Immutable Audit Trail"
+      title="Immutable Audit Ledger"
       subtitle="Every AI agent run, data sync, and human approval logged with full attribution"
       actions={
-        <div className="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg p-1">
+        <div className="flex items-center gap-1 bg-white border border-[#e6e4dc] rounded-lg p-1">
           {["ALL", "AGENT", "HUMAN", "SYSTEM"].map((type) => (
             <button
               key={type}
               onClick={() => setActorFilter(type)}
               className={`px-3 py-1 rounded-md text-xs font-medium transition ${
                 actorFilter === type
-                  ? "bg-emerald-500 text-slate-950 font-semibold"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-[#111315] text-white"
+                  : "text-[#5a5f66] hover:text-[#111315]"
               }`}
             >
               {type}
@@ -51,10 +51,10 @@ export default function AuditLogPage() {
         </div>
       }
     >
-      <div className="rounded-xl border border-slate-800 bg-[#0b1120] overflow-hidden">
+      <div className="rounded-2xl border border-[#e6e4dc] bg-white overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-900/90 text-xs uppercase tracking-wider text-slate-400 border-b border-slate-800">
+            <thead className="bg-[#faf9f6] text-[11px] font-mono uppercase tracking-wider text-[#6e737b] border-b border-[#e6e4dc]">
               <tr>
                 <th className="px-5 py-3.5">Time</th>
                 <th className="px-5 py-3.5">Actor</th>
@@ -63,34 +63,32 @@ export default function AuditLogPage() {
                 <th className="px-5 py-3.5">Summary</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80">
+            <tbody className="divide-y divide-[#eceae2]">
               {logs.map((log) => (
-                <tr key={log.id} className="hover:bg-slate-900/50 transition">
-                  <td className="px-5 py-3.5 text-xs text-slate-400 whitespace-nowrap">
+                <tr key={log.id} className="hover:bg-[#faf9f6] transition">
+                  <td className="px-5 py-3.5 font-mono text-xs text-[#6e737b] whitespace-nowrap">
                     {formatRelativeTime(log.createdAt)}
                   </td>
                   <td className="px-5 py-3.5">
-                    <div className="text-xs font-medium text-white">{log.actor}</div>
+                    <div className="text-xs font-semibold text-[#111315]">{log.actor}</div>
                     <span
-                      className={`text-[10px] font-semibold ${
+                      className={`text-[10px] font-mono font-semibold ${
                         log.actorType === "HUMAN"
-                          ? "text-amber-400"
+                          ? "text-amber-700"
                           : log.actorType === "AGENT"
-                          ? "text-emerald-400"
-                          : "text-cyan-400"
+                          ? "text-emerald-700"
+                          : "text-[#5a5f66]"
                       }`}
                     >
                       {log.actorType}
                     </span>
                   </td>
-                  <td className="px-5 py-3.5 font-mono text-[11px] text-slate-300">
-                    {log.action}
+                  <td className="px-5 py-3.5 font-mono text-[11px] text-[#2b2f36]">{log.action}</td>
+                  <td className="px-5 py-3.5 text-xs">
+                    <span className="font-mono font-medium text-[#111315]">{log.entityId}</span>
+                    <div className="text-[10px] font-mono text-[#8a8f98]">{log.entityType}</div>
                   </td>
-                  <td className="px-5 py-3.5 text-xs text-slate-400">
-                    <span className="font-mono text-slate-200">{log.entityId}</span>
-                    <div className="text-[10px] text-slate-500">{log.entityType}</div>
-                  </td>
-                  <td className="px-5 py-3.5 text-xs text-slate-300 max-w-md">{log.summary}</td>
+                  <td className="px-5 py-3.5 text-xs text-[#4b5057] max-w-md">{log.summary}</td>
                 </tr>
               ))}
             </tbody>

@@ -17,7 +17,6 @@ type Approval = {
   status: string;
   reviewedBy: string | null;
   reviewNote: string | null;
-  reviewedAt: string | null;
   createdAt: string;
 };
 
@@ -47,9 +46,7 @@ export default function ApprovalsPage() {
         body: JSON.stringify({ id, decision }),
       });
       const json = await res.json();
-      if (json.executionResult) {
-        setToast(json.executionResult);
-      }
+      if (json.executionResult) setToast(json.executionResult);
       await loadApprovals();
     } finally {
       setBusyId(null);
@@ -61,17 +58,17 @@ export default function ApprovalsPage() {
   return (
     <AppShell
       title="Human-in-the-Loop Approvals"
-      subtitle="Built for Control: every financial or customer-facing agent action pauses here for your explicit confirmation"
+      subtitle="Built for Control: every financial or customer-facing agent action pauses here for explicit sign-off"
       actions={
-        <div className="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg p-1">
+        <div className="flex items-center gap-1 bg-white border border-[#e6e4dc] rounded-lg p-1">
           {(["ALL", "PENDING", "APPROVED", "REJECTED"] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setFilter(tab)}
               className={`px-3 py-1 rounded-md text-xs font-medium transition ${
                 filter === tab
-                  ? "bg-emerald-500 text-slate-950 font-semibold"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-[#111315] text-white"
+                  : "text-[#5a5f66] hover:text-[#111315]"
               }`}
             >
               {tab}
@@ -82,50 +79,50 @@ export default function ApprovalsPage() {
     >
       <div className="space-y-4">
         {toast && (
-          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-300">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900">
             <strong>Executed:</strong> {toast}
           </div>
         )}
 
         {filtered.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-800 bg-[#0b1120] p-12 text-center">
-            <ShieldCheck className="h-8 w-8 text-emerald-400 mx-auto mb-2" />
-            <p className="text-sm text-slate-300">No approval requests in this view.</p>
+          <div className="rounded-2xl border border-dashed border-[#e6e4dc] bg-white p-12 text-center">
+            <ShieldCheck className="h-8 w-8 text-emerald-600 mx-auto mb-2" />
+            <p className="text-sm text-[#5a5f66]">No approval requests in this view.</p>
           </div>
         ) : (
           filtered.map((item) => (
             <div
               key={item.id}
-              className="rounded-xl border border-slate-800 bg-[#0b1120] p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
+              className="rounded-2xl border border-[#e6e4dc] bg-white p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
             >
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                    className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${
                       item.status === "PENDING"
-                        ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                        ? "bg-amber-50 text-amber-700 border-amber-200"
                         : item.status === "APPROVED"
-                        ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
-                        : "bg-rose-500/15 text-rose-300 border-rose-500/30"
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                        : "bg-rose-50 text-rose-700 border-rose-200"
                     }`}
                   >
                     {item.status}
                   </span>
-                  <span className="text-[11px] font-mono text-slate-400">
+                  <span className="text-[11px] font-mono text-[#6e737b]">
                     {item.actionType} · {item.targetEntity}
                   </span>
-                  <span className="text-xs text-slate-300">
+                  <span className="text-xs font-mono text-[#111315]">
                     Impact: <strong>{formatINR(item.financialImpact)}</strong>
                   </span>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] font-mono text-[#8a8f98]">
                     {formatRelativeTime(item.createdAt)}
                   </span>
                 </div>
-                <h3 className="text-sm font-semibold text-white">{item.title}</h3>
-                <p className="text-xs text-slate-400 max-w-3xl">{item.description}</p>
+                <h3 className="text-sm font-semibold text-[#111315]">{item.title}</h3>
+                <p className="text-xs text-[#5a5f66] max-w-3xl leading-relaxed">{item.description}</p>
                 {item.reviewedBy && (
-                  <p className="text-[11px] text-slate-500 pt-1">
-                    Reviewed by <strong className="text-slate-300">{item.reviewedBy}</strong> —{" "}
+                  <p className="text-[11px] text-[#6e737b] pt-1">
+                    Reviewed by <strong className="text-[#111315]">{item.reviewedBy}</strong> —{" "}
                     {item.reviewNote}
                   </p>
                 )}
@@ -136,15 +133,15 @@ export default function ApprovalsPage() {
                   <button
                     disabled={busyId === item.id}
                     onClick={() => handleReview(item.id, "APPROVED")}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-semibold text-xs transition"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#111315] hover:bg-[#262a2e] disabled:opacity-50 text-white font-medium text-xs transition"
                   >
-                    <CheckCircle2 className="h-4 w-4" />
+                    <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                     Approve & Execute
                   </button>
                   <button
                     disabled={busyId === item.id}
                     onClick={() => handleReview(item.id, "REJECTED")}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 font-medium text-xs border border-slate-700 transition"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-[#f6f5f0] disabled:opacity-50 text-[#4b5057] font-medium text-xs border border-[#d4d1c7] transition"
                   >
                     <XCircle className="h-4 w-4" />
                     Reject
