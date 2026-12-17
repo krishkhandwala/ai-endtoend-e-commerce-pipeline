@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model PurchaseOrder {
+  id                String   @id @default(cuid())
+  poNumber          String   @unique
+  channel           String   // Blinkit, Zepto, Swiggy Instamart, Amazon, Flipkart
+  warehouse         String
+  skuCount          Int
+  totalUnitsOrdered Int
+  totalUnitsGrn     Int      @default(0)
+  poAmount          Float
+  grnAmount         Float    @default(0)
+  invoicedAmount    Float    @default(0)
+  payoutAmount      Float    @default(0)
+  discrepancyAmount Float    @default(0)
+  status            String   // INGESTED, MATCHED, DISCREPANCY, CLAIM_RAISED, SETTLED
+  erpSyncStatus     String   @default("PENDING") // PENDING, SYNCED, FAILED
+  erpTarget         String   @default("Tally Prime")
+  lineItemsJson     String   // JSON array of parsed line items
+  rawSource         String?
+  dueDate           DateTime
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model SkuChannelMetric {
+  id                  String   @id @default(cuid())
+  skuCode             String
+  productName         String
+  channel             String   // Blinkit, Zepto, Swiggy Instamart, Amazon, Flipkart
+  region              String   // Bengaluru, Mumbai, Delhi NCR, Dubai GCC, Singapore
+  availabilityPct     Float    // 0 to 100
+  stockStatus         String   // IN_STOCK, LOW_STOCK, OOS
+  dailyAdSpend        Float
+  roas                Float
+  adStatus            String   // ACTIVE, PAUSED_OOS, PENDING_PAUSE
+  searchRank          Int
+  brandPrice          Float
+  competitorName      String
+  competitorPrice     Float
+  buyBoxWon           Boolean  @default(true)
+  lastScrapedAt       DateTime @default(now())
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([skuCode, channel, region])
+}
+
+model AgentDefinition {
+  id               String    @id @default(cuid())
+  slug             String    @unique
+  name             String
+  category         String    // ORDER_TO_CASH, ADS_GUARD, SCRAPER, COURIER_RTO, ERP_SYNC
+  description      String
+  status           String    @default("ACTIVE") // ACTIVE, PAUSED
+  schedule         String    // e.g. "Every 15 mins", "Hourly", "Real-time Webhook"
+  sopStepsJson     String    // JSON array of step-by-step SOP strings
+  requiresApproval Boolean   @default(true)
+  runsCount        Int       @default(0)
+  savingsGenerated Float     @default(0)
+  lastRunAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model ApprovalRequest {
+  id              String    @id @default(cuid())
+  title           String
+  description     String
+  agentSlug       String
+  actionType      String    // PAUSE_AD, RAISE_CLAIM, SYNC_ERP, SEND_WHATSAPP, UPDATE_PRICE
+  financialImpact Float     @default(0)
+  riskLevel       String    @default("MEDIUM") // LOW, MEDIUM, HIGH
+  targetEntity    String    // e.g. PO number or SKU code
+  payloadJson     String    // JSON payload to execute upon approval
+  status          String    @default("PENDING") // PENDING, APPROVED, REJECTED
+  reviewedBy      String?
+  reviewNote      String?
+  reviewedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Integration {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  name          String
+  category      String    // ERP, OMS, MARKETPLACE, QCOMMERCE, TOUCHPOINT
+  description   String
+  status        String    @default("CONNECTED") // CONNECTED, DISCONNECTED, SYNCING
+  accessScope   String    // Least-privilege scope description
+  recordsSynced Int       @default(0)
+  lastSyncAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  actor        String   // e.g. "OOS Ad-Guard Agent" or "Krish (Ops Lead)"
+  actorType    String   // AGENT, HUMAN, SYSTEM
+  action       String   // e.g. "APPROVAL_QUEUED", "AD_PAUSED", "PO_PARSED", "ERP_SYNCED"
+  entityType   String   // PURCHASE_ORDER, SKU_AD, APPROVAL, INTEGRATION, AGENT
+  entityId     String
+  summary      String
+  metadataJson String?
+  createdAt    DateTime @default(now())
+}
