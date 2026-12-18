@@ -21,6 +21,7 @@ import {
   Truck,
   Webhook,
   Sliders,
+  UploadCloud,
 } from "lucide-react";
 
 const navGroups = [
@@ -28,6 +29,7 @@ const navGroups = [
     label: "Command",
     items: [
       { href: "/dashboard", label: "Command Center", icon: LayoutGrid },
+      { href: "/import", label: "Import / Export CSV", icon: UploadCloud, badge: "Real" },
       { href: "/approvals", label: "HITL Approvals", icon: ShieldCheck, badge: "Live" },
       { href: "/copilot", label: "Ops Copilot", icon: Sparkles },
       { href: "/analytics", label: "Financial P&L", icon: BarChart3 },

@@ -59,14 +59,22 @@ export default function AdsIntelligencePage() {
       title="Q-Commerce Ads Guard"
       subtitle="Live dark-store availability, OOS ad-spend protection, competitor pricing & share of search"
       actions={
-        <button
-          onClick={runLiveScrape}
-          disabled={scraping}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#111315] hover:bg-[#262a2e] disabled:opacity-50 text-white font-medium text-xs transition"
-        >
-          {scraping ? <Loader2 className="h-4 w-4 animate-spin" /> : <Radar className="h-4 w-4" />}
-          Run Live Q-Commerce Scrape
-        </button>
+        <div className="flex items-center gap-2">
+          <a
+            href="/api/export?type=ad-pause"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-[#faf9f6] text-[#111315] border border-[#e6e4dc] font-medium text-xs transition"
+          >
+            Export Pause-List CSV
+          </a>
+          <button
+            onClick={runLiveScrape}
+            disabled={scraping}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#111315] hover:bg-[#262a2e] disabled:opacity-50 text-white font-medium text-xs transition"
+          >
+            {scraping ? <Loader2 className="h-4 w-4 animate-spin" /> : <Radar className="h-4 w-4" />}
+            Run Live Q-Commerce Scrape
+          </button>
+        </div>
       }
     >
       <div className="space-y-6">

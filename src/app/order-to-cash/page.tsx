@@ -65,13 +65,21 @@ export default function OrderToCashPage() {
       title="Order-to-Cash Automation"
       subtitle="Automated PO parsing, 3-way GRN & payout reconciliation, and ERP voucher sync"
       actions={
-        <button
-          onClick={() => setShowIngest((v) => !v)}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#111315] hover:bg-[#262a2e] text-white font-medium text-xs transition"
-        >
-          <Plus className="h-4 w-4" />
-          Ingest & Parse New PO
-        </button>
+        <div className="flex items-center gap-2">
+          <a
+            href="/api/export?type=claims"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-[#faf9f6] text-[#111315] border border-[#e6e4dc] font-medium text-xs transition"
+          >
+            Export Claims CSV
+          </a>
+          <button
+            onClick={() => setShowIngest((v) => !v)}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#111315] hover:bg-[#262a2e] text-white font-medium text-xs transition"
+          >
+            <Plus className="h-4 w-4" />
+            Ingest & Parse New PO
+          </button>
+        </div>
       }
     >
       <div className="space-y-6">
