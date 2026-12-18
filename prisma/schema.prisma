@@ -23,7 +23,7 @@ model PurchaseOrder {
   status            String   // INGESTED, MATCHED, DISCREPANCY, CLAIM_RAISED, SETTLED
   erpSyncStatus     String   @default("PENDING") // PENDING, SYNCED, FAILED
   erpTarget         String   @default("Tally Prime")
-  lineItemsJson     String   // JSON array of parsed line items
+  lineItemsJson     String
   rawSource         String?
   dueDate           DateTime
   createdAt         DateTime @default(now())
@@ -31,43 +31,58 @@ model PurchaseOrder {
 }
 
 model SkuChannelMetric {
-  id                  String   @id @default(cuid())
-  skuCode             String
-  productName         String
-  channel             String   // Blinkit, Zepto, Swiggy Instamart, Amazon, Flipkart
-  region              String   // Bengaluru, Mumbai, Delhi NCR, Dubai GCC, Singapore
-  availabilityPct     Float    // 0 to 100
-  stockStatus         String   // IN_STOCK, LOW_STOCK, OOS
-  dailyAdSpend        Float
-  roas                Float
-  adStatus            String   // ACTIVE, PAUSED_OOS, PENDING_PAUSE
-  searchRank          Int
-  brandPrice          Float
-  competitorName      String
-  competitorPrice     Float
-  buyBoxWon           Boolean  @default(true)
-  lastScrapedAt       DateTime @default(now())
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  id              String   @id @default(cuid())
+  skuCode         String
+  productName     String
+  channel         String
+  region          String
+  availabilityPct Float
+  stockStatus     String   // IN_STOCK, LOW_STOCK, OOS
+  dailyAdSpend    Float
+  roas            Float
+  adStatus        String   // ACTIVE, PAUSED_OOS, PENDING_PAUSE
+  searchRank      Int
+  brandPrice      Float
+  competitorName  String
+  competitorPrice Float
+  buyBoxWon       Boolean  @default(true)
+  lastScrapedAt   DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   @@unique([skuCode, channel, region])
 }
 
 model AgentDefinition {
-  id               String    @id @default(cuid())
-  slug             String    @unique
+  id               String     @id @default(cuid())
+  slug             String     @unique
   name             String
-  category         String    // ORDER_TO_CASH, ADS_GUARD, SCRAPER, COURIER_RTO, ERP_SYNC
+  category         String
   description      String
-  status           String    @default("ACTIVE") // ACTIVE, PAUSED
-  schedule         String    // e.g. "Every 15 mins", "Hourly", "Real-time Webhook"
-  sopStepsJson     String    // JSON array of step-by-step SOP strings
-  requiresApproval Boolean   @default(true)
-  runsCount        Int       @default(0)
-  savingsGenerated Float     @default(0)
+  status           String     @default("ACTIVE")
+  schedule         String
+  sopStepsJson     String
+  requiresApproval Boolean    @default(true)
+  runsCount        Int        @default(0)
+  savingsGenerated Float      @default(0)
   lastRunAt        DateTime?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  runs             AgentRun[]
+}
+
+model AgentRun {
+  id          String          @id @default(cuid())
+  agentSlug   String
+  agent       AgentDefinition @relation(fields: [agentSlug], references: [slug], onDelete: Cascade)
+  trigger     String          // MANUAL, SCHEDULED, WEBHOOK
+  status      String          // COMPLETED, AWAITING_APPROVAL, FAILED
+  modelUsed   String          // gpt-4o-mini, gemini-2.5-flash, deterministic-tool-engine
+  durationMs  Int
+  tokensUsed  Int             @default(0)
+  summary     String
+  traceJson   String          // JSON array of { step, type, toolName, input, output, latencyMs }
+  createdAt   DateTime        @default(now())
 }
 
 model ApprovalRequest {
@@ -75,11 +90,11 @@ model ApprovalRequest {
   title           String
   description     String
   agentSlug       String
-  actionType      String    // PAUSE_AD, RAISE_CLAIM, SYNC_ERP, SEND_WHATSAPP, UPDATE_PRICE
+  actionType      String    // PAUSE_AD, RAISE_CLAIM, SYNC_ERP, SEND_WHATSAPP, REORDER_PO
   financialImpact Float     @default(0)
-  riskLevel       String    @default("MEDIUM") // LOW, MEDIUM, HIGH
-  targetEntity    String    // e.g. PO number or SKU code
-  payloadJson     String    // JSON payload to execute upon approval
+  riskLevel       String    @default("MEDIUM")
+  targetEntity    String
+  payloadJson     String
   status          String    @default("PENDING") // PENDING, APPROVED, REJECTED
   reviewedBy      String?
   reviewNote      String?
@@ -92,10 +107,10 @@ model Integration {
   id            String    @id @default(cuid())
   slug          String    @unique
   name          String
-  category      String    // ERP, OMS, MARKETPLACE, QCOMMERCE, TOUCHPOINT
+  category      String
   description   String
-  status        String    @default("CONNECTED") // CONNECTED, DISCONNECTED, SYNCING
-  accessScope   String    // Least-privilege scope description
+  status        String    @default("CONNECTED")
+  accessScope   String
   recordsSynced Int       @default(0)
   lastSyncAt    DateTime?
   createdAt     DateTime  @default(now())
@@ -104,12 +119,72 @@ model Integration {
 
 model AuditLog {
   id           String   @id @default(cuid())
-  actor        String   // e.g. "OOS Ad-Guard Agent" or "Krish (Ops Lead)"
+  actor        String
   actorType    String   // AGENT, HUMAN, SYSTEM
-  action       String   // e.g. "APPROVAL_QUEUED", "AD_PAUSED", "PO_PARSED", "ERP_SYNCED"
-  entityType   String   // PURCHASE_ORDER, SKU_AD, APPROVAL, INTEGRATION, AGENT
+  action       String
+  entityType   String
   entityId     String
   summary      String
   metadataJson String?
   createdAt    DateTime @default(now())
+}
+
+model CourierShipment {
+  id               String   @id @default(cuid())
+  awbNumber        String   @unique
+  orderNumber      String
+  courier          String   // Delhivery, BlueDart, XpressBees, Shadowfax
+  customerName     String
+  city             String
+  paymentMode      String   // COD, PREPAID
+  orderValue       Float
+  status           String   // IN_TRANSIT, NDR_FLAGGED, WHATSAPP_SENT, REATTEMPT_SCHEDULED, RTO_INITIATED, DELIVERED
+  ndrReason        String?
+  fakeAttemptScore Int      @default(0) // 0 to 100
+  whatsappVerified Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model InventoryForecast {
+  id               String   @id @default(cuid())
+  skuCode          String
+  productName      String
+  channel          String
+  hub              String
+  onHandUnits      Int
+  dailyVelocity    Float
+  daysOfCover      Float
+  reorderPointDays Int      @default(7)
+  suggestedOrderQty Int
+  unitCost         Float
+  status           String   // HEALTHY, REORDER_SOON, CRITICAL_STOCKOUT, PO_DRAFTED
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([skuCode, channel, hub])
+}
+
+model RulePolicy {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  category    String   // ADS_GUARD, ORDER_TO_CASH, LOGISTICS, GOVERNANCE
+  description String
+  threshold   Float
+  unit        String   // %, INR, DAYS, SCORE
+  enabled     Boolean  @default(true)
+  requireHitl Boolean  @default(true)
+  updatedAt   DateTime @updatedAt
+}
+
+model WebhookEvent {
+  id          String   @id @default(cuid())
+  source      String   // Blinkit, Shopify, Unicommerce, WhatsApp
+  eventType   String   // po.created, order.ndr_flagged, whatsapp.approval_reply, stock.dropped
+  status      String   // PROCESSED, FAILED
+  payloadJson String
+  responseMsg String
+  latencyMs   Int
+  createdAt   DateTime @default(now())
 }

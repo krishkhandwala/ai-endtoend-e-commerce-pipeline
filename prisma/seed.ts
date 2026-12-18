@@ -568,6 +568,268 @@ async function main() {
     });
   }
 
+  // 7. Courier Shipments (NDR & RTO Prevention)
+  const shipments = [
+    {
+      awbNumber: "DLV-992817401",
+      orderNumber: "SHP-2026-8841",
+      courier: "Delhivery",
+      customerName: "Aarav Mehta",
+      city: "Bengaluru",
+      paymentMode: "COD",
+      orderValue: 2199,
+      status: "NDR_FLAGGED",
+      ndrReason: "Customer Unreachable (No call log detected)",
+      fakeAttemptScore: 88,
+      whatsappVerified: false,
+    },
+    {
+      awbNumber: "BLD-441092812",
+      orderNumber: "SHP-2026-8845",
+      courier: "BlueDart",
+      customerName: "Priya Nair",
+      city: "Mumbai",
+      paymentMode: "COD",
+      orderValue: 1499,
+      status: "NDR_FLAGGED",
+      ndrReason: "Address Incomplete — Gate security denied",
+      fakeAttemptScore: 32,
+      whatsappVerified: false,
+    },
+    {
+      awbNumber: "XPB-773190221",
+      orderNumber: "SHP-2026-8850",
+      courier: "XpressBees",
+      customerName: "Rohan Verma",
+      city: "Delhi NCR",
+      paymentMode: "COD",
+      orderValue: 3299,
+      status: "WHATSAPP_SENT",
+      ndrReason: "Customer Requested Reschedule",
+      fakeAttemptScore: 18,
+      whatsappVerified: true,
+    },
+    {
+      awbNumber: "SHF-661209334",
+      orderNumber: "SHP-2026-8859",
+      courier: "Shadowfax",
+      customerName: "Sneha Kulkarni",
+      city: "Pune",
+      paymentMode: "PREPAID",
+      orderValue: 1890,
+      status: "NDR_FLAGGED",
+      ndrReason: "Consignee Refused (GPS 4.2km away from pin)",
+      fakeAttemptScore: 94,
+      whatsappVerified: false,
+    },
+    {
+      awbNumber: "DLV-992817999",
+      orderNumber: "SHP-2026-8862",
+      courier: "Delhivery",
+      customerName: "Vikram Singh",
+      city: "Hyderabad",
+      paymentMode: "PREPAID",
+      orderValue: 2650,
+      status: "DELIVERED",
+      ndrReason: null,
+      fakeAttemptScore: 0,
+      whatsappVerified: true,
+    },
+  ];
+
+  for (const s of shipments) {
+    await prisma.courierShipment.upsert({
+      where: { awbNumber: s.awbNumber },
+      update: s,
+      create: s,
+    });
+  }
+
+  // 8. Dark-Store Inventory Forecasts
+  const forecasts = [
+    {
+      skuCode: "TA-PROT-CHOC-1KG",
+      productName: "Whey Isolate Chocolate 1kg",
+      channel: "Blinkit",
+      hub: "BLR-Whitefield-Pod-04",
+      onHandUnits: 42,
+      dailyVelocity: 24.5,
+      daysOfCover: 1.7,
+      reorderPointDays: 7,
+      suggestedOrderQty: 350,
+      unitCost: 650,
+      status: "CRITICAL_STOCKOUT",
+    },
+    {
+      skuCode: "TA-MUESLI-BERRY-500G",
+      productName: "Protein Muesli Berry 500g",
+      channel: "Zepto",
+      hub: "MUM-Bhiwandi-MotherHub-02",
+      onHandUnits: 115,
+      dailyVelocity: 32.0,
+      daysOfCover: 3.6,
+      reorderPointDays: 7,
+      suggestedOrderQty: 450,
+      unitCost: 220,
+      status: "REORDER_SOON",
+    },
+    {
+      skuCode: "TA-PB-CRUNCH-340G",
+      productName: "Unsweetened Peanut Butter 340g",
+      channel: "Swiggy Instamart",
+      hub: "BLR-HSR-Pod-09",
+      onHandUnits: 28,
+      dailyVelocity: 19.0,
+      daysOfCover: 1.5,
+      reorderPointDays: 7,
+      suggestedOrderQty: 300,
+      unitCost: 165,
+      status: "CRITICAL_STOCKOUT",
+    },
+    {
+      skuCode: "TA-COLD-BREW-250ML",
+      productName: "Nitro Cold Brew Pack of 6",
+      channel: "Blinkit",
+      hub: "DEL-Gurgaon-Pod-02",
+      onHandUnits: 640,
+      dailyVelocity: 38.0,
+      daysOfCover: 16.8,
+      reorderPointDays: 7,
+      suggestedOrderQty: 0,
+      unitCost: 410,
+      status: "HEALTHY",
+    },
+    {
+      skuCode: "TA-ELECTRO-LIME-30S",
+      productName: "Hydration Electrolytes Lime 30s",
+      channel: "Amazon",
+      hub: "DEL-Manesar-FC-01",
+      onHandUnits: 1420,
+      dailyVelocity: 85.0,
+      daysOfCover: 16.7,
+      reorderPointDays: 10,
+      suggestedOrderQty: 0,
+      unitCost: 325,
+      status: "HEALTHY",
+    },
+  ];
+
+  for (const f of forecasts) {
+    await prisma.inventoryForecast.upsert({
+      where: { skuCode_channel_hub: { skuCode: f.skuCode, channel: f.channel, hub: f.hub } },
+      update: f,
+      create: f,
+    });
+  }
+
+  // 9. Configurable HITL Guardrail Policies
+  const policies = [
+    {
+      slug: "oos-ad-pause-threshold",
+      name: "OOS Ad-Pause Stock Threshold",
+      category: "ADS_GUARD",
+      description: "Queue ad-pause approval whenever dark-store pincode availability drops below this percentage.",
+      threshold: 35,
+      unit: "%",
+      enabled: true,
+      requireHitl: true,
+    },
+    {
+      slug: "po-discrepancy-claim-min",
+      name: "Minimum Short-Supply Claim Value",
+      category: "ORDER_TO_CASH",
+      description: "Automatically draft a marketplace short-supply dispute when PO vs GRN gap exceeds this amount.",
+      threshold: 2500,
+      unit: "INR",
+      enabled: true,
+      requireHitl: true,
+    },
+    {
+      slug: "erp-auto-sync-ceiling",
+      name: "ERP Auto-Sync Approval Ceiling",
+      category: "GOVERNANCE",
+      description: "Require explicit Finance Lead sign-off before posting any ERP voucher above this value.",
+      threshold: 100000,
+      unit: "INR",
+      enabled: true,
+      requireHitl: true,
+    },
+    {
+      slug: "ndr-fake-attempt-score",
+      name: "Fake Courier Attempt Escalation Score",
+      category: "LOGISTICS",
+      description: "Auto-flag courier NDR for SLA penalty & WhatsApp buyer verification when GPS/call anomaly score exceeds this value.",
+      threshold: 75,
+      unit: "SCORE",
+      enabled: true,
+      requireHitl: true,
+    },
+    {
+      slug: "replenishment-cover-days",
+      name: "Dark-Store Replenishment Trigger",
+      category: "ORDER_TO_CASH",
+      description: "Draft a replenishment PO when dark-store Days-of-Cover falls below this threshold.",
+      threshold: 5,
+      unit: "DAYS",
+      enabled: true,
+      requireHitl: true,
+    },
+  ];
+
+  for (const p of policies) {
+    await prisma.rulePolicy.upsert({
+      where: { slug: p.slug },
+      update: p,
+      create: p,
+    });
+  }
+
+  // 10. Sample Agent Run Trace & Webhook Events
+  const existingRuns = await prisma.agentRun.count();
+  if (existingRuns === 0) {
+    await prisma.agentRun.create({
+      data: {
+        agentSlug: "oos-ad-guard-agent",
+        trigger: "SCHEDULED",
+        status: "AWAITING_APPROVAL",
+        modelUsed: "deterministic-tool-engine",
+        durationMs: 412,
+        tokensUsed: 840,
+        summary: "Scanned 6 SKU-channel pairs; isolated 2 low-stock active campaigns burning ₹30,900/day.",
+        traceJson: JSON.stringify([
+          { step: 1, type: "TOOL_CALL", toolName: "load_guardrail_policy", input: { slug: "oos-ad-pause-threshold" }, output: { threshold: 35, requireHitl: true }, latencyMs: 18 },
+          { step: 2, type: "TOOL_CALL", toolName: "query_sku_channel_metrics", input: { maxAvailabilityPct: 35, adStatus: "ACTIVE" }, output: { matchedSkus: ["TA-PROT-CHOC-1KG", "TA-MUESLI-BERRY-500G"], dailyWaste: 30900 }, latencyMs: 64 },
+          { step: 3, type: "REASONING", toolName: "evaluate_roas_impact", input: { threshold: 35 }, output: { decision: "PAUSE_AD_REQUIRED", confidence: 0.96 }, latencyMs: 210 },
+          { step: 4, type: "TOOL_CALL", toolName: "queue_hitl_approval", input: { targetEntity: "TA-PROT-CHOC-1KG", actionType: "PAUSE_AD" }, output: { status: "PENDING", channel: "WhatsApp + Dashboard" }, latencyMs: 120 },
+        ]),
+      },
+    });
+  }
+
+  const existingWebhooks = await prisma.webhookEvent.count();
+  if (existingWebhooks === 0) {
+    await prisma.webhookEvent.createMany({
+      data: [
+        {
+          source: "Blinkit",
+          eventType: "po.grn_mismatch",
+          status: "PROCESSED",
+          payloadJson: JSON.stringify({ poNumber: "BL-PO-2026-9082", ordered: 1200, grn: 1030, gapInr: 59500 }),
+          responseMsg: "Triggered 3-Way Reconciliation Agent & queued HITL claim approval.",
+          latencyMs: 142,
+        },
+        {
+          source: "Unicommerce",
+          eventType: "shipment.ndr_flagged",
+          status: "PROCESSED",
+          payloadJson: JSON.stringify({ awb: "DLV-992817401", courier: "Delhivery", reason: "Customer Unreachable" }),
+          responseMsg: "Scored fake-attempt probability 88/100; queued WhatsApp verification.",
+          latencyMs: 96,
+        },
+      ],
+    });
+  }
+
   console.log("Database seeded successfully!");
 }
 
