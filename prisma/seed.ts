@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("Seeding ThreeArrow Agentic Commerce Platform database...");
+  console.log("Seeding COMMERCEOS Agentic Commerce Platform database...");
 
   // 1. Integrations (Existing Stack Connectors)
   const integrations = [
@@ -157,7 +157,7 @@ async function main() {
     },
     {
       slug: "oos-ad-guard-agent",
-      name: "ThreeArrow Ads — OOS Ad-Guard Agent",
+      name: "COMMERCEOS Ads — OOS Ad-Guard Agent",
       category: "ADS_GUARD",
       description: "Continuously monitors live dark-store & pincode stock availability across Q-Commerce and pauses ad spend the moment availability drops below threshold.",
       status: "ACTIVE",
@@ -336,7 +336,7 @@ async function main() {
     });
   }
 
-  // 4. ThreeArrow Ads & Q-Commerce SKU Intelligence
+  // 4. COMMERCEOS Ads & Q-Commerce SKU Intelligence
   const skuMetrics = [
     {
       skuCode: "TA-PROT-CHOC-1KG",
@@ -529,7 +529,7 @@ async function main() {
     await prisma.auditLog.createMany({
       data: [
         {
-          actor: "ThreeArrow Ads — OOS Ad-Guard Agent",
+          actor: "COMMERCEOS Ads — OOS Ad-Guard Agent",
           actorType: "AGENT",
           action: "APPROVAL_QUEUED",
           entityType: "SKU_AD",

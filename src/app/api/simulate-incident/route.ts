@@ -60,7 +60,7 @@ export async function POST() {
     // 4. Write Immutable Audit Trace
     await prisma.auditLog.create({
       data: {
-        actor: "ThreeArrow Incident Orchestrator",
+        actor: "COMMERCEOS Incident Orchestrator",
         actorType: "AGENT",
         action: "INCIDENT_DETECTED",
         entityType: "PURCHASE_ORDER",

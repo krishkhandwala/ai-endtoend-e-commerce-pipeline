@@ -84,11 +84,11 @@ export function AppShell({
         <div className="h-16 px-5 flex items-center justify-between border-b border-[#e6e4dc]">
           <Link href="/" className="flex items-center gap-2.5 group">
             <div className="h-8 w-8 rounded-lg bg-[#111315] text-white flex items-center justify-center font-bold text-xs tracking-tighter">
-              3A.
+              CO.
             </div>
             <div>
               <div className="font-semibold tracking-tight text-[#111315] text-sm leading-none">
-                ThreeArrow
+                COMMERCEOS
               </div>
               <div className="text-[10px] font-mono uppercase tracking-wider text-[#6e737b] mt-1">
                 Commerce OS · v2.4

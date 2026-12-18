@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
 
     await prisma.auditLog.create({
       data: {
-        actor: "ThreeArrow Sync Engine",
+        actor: "COMMERCEOS Sync Engine",
         actorType: "SYSTEM",
         action: "INTEGRATION_SYNCED",
         entityType: "INTEGRATION",

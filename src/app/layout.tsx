@@ -6,7 +6,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "ThreeArrow — Autonomous Commerce Operations OS",
+  title: "COMMERCEOS — Autonomous Commerce Operations OS",
   description:
     "AI agents that run Order-to-Cash, Q-Commerce OOS Ad Guard, and ERP Reconciliation with Human-in-the-Loop control.",
 };

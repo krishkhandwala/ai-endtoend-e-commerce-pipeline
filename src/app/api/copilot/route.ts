@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     const openAiKey = process.env.OPENAI_API_KEY;
     if (openAiKey && openAiKey.startsWith("sk-")) {
       try {
-        const systemContext = `You are ThreeArrow AI Operations Copilot for an e-commerce & Q-commerce brand.
+        const systemContext = `You are COMMERCEOS AI Operations Copilot for an e-commerce & Q-commerce brand.
 Live operational telemetry:
 - Total POs: ${pos.length}, Total Discrepancy: ₹${totalDiscrepancy.toLocaleString("en-IN")}
 - Pending Human-in-the-Loop Approvals: ${approvals.length}
@@ -75,7 +75,7 @@ Answer concisely with concrete numbers and recommended next actions.`;
               `• **${s.skuCode}** (${s.productName}) on **${s.channel} (${s.region})**: ${s.availabilityPct}% availability, burning **₹${s.dailyAdSpend.toLocaleString("en-IN")}/day** at ${s.roas}x ROAS.`
           )
           .join("\n");
-        reply = `**ThreeArrow Ads Guard Alert:**\nFound **${oosBurning.length}** low-stock/OOS SKU campaigns burning **₹${oosDailyWaste.toLocaleString("en-IN")}/day**:\n\n${list}\n\nRecommendation: Head to the **Approvals Queue** to approve the queued ad-pause actions immediately.`;
+        reply = `**COMMERCEOS Ads Guard Alert:**\nFound **${oosBurning.length}** low-stock/OOS SKU campaigns burning **₹${oosDailyWaste.toLocaleString("en-IN")}/day**:\n\n${list}\n\nRecommendation: Head to the **Approvals Queue** to approve the queued ad-pause actions immediately.`;
       }
     } else if (lower.includes("po") || lower.includes("discrepancy") || lower.includes("claim") || lower.includes("reconcil")) {
       const discPos = pos.filter((p) => p.discrepancyAmount > 0);
@@ -95,7 +95,7 @@ Answer concisely with concrete numbers and recommended next actions.`;
         .join("\n");
       reply = `**Human-in-the-Loop Governance Queue:**\nThere are **${approvals.length}** actions paused for your explicit confirmation:\n\n${list || "All approvals are cleared!"}`;
     } else {
-      reply = `**ThreeArrow Live Morning Brief:**\n• **Order-to-Cash:** ${pos.length} POs tracked | **₹${totalDiscrepancy.toLocaleString("en-IN")}** claimable discrepancies\n• **ThreeArrow Ads Guard:** ${oosBurning.length} OOS/low-stock campaigns burning **₹${oosDailyWaste.toLocaleString("en-IN")}/day**\n• **HITL Approvals Pending:** ${approvals.length} actions awaiting human confirmation\n• **Cumulative AI Savings:** **₹${totalSavings.toLocaleString("en-IN")}** across ${agents.length} autonomous agents\n\nAsk me about *"OOS ad spend"*, *"PO discrepancies"*, or *"pending approvals"* for a deep dive.`;
+      reply = `**COMMERCEOS Live Morning Brief:**\n• **Order-to-Cash:** ${pos.length} POs tracked | **₹${totalDiscrepancy.toLocaleString("en-IN")}** claimable discrepancies\n• **COMMERCEOS Ads Guard:** ${oosBurning.length} OOS/low-stock campaigns burning **₹${oosDailyWaste.toLocaleString("en-IN")}/day**\n• **HITL Approvals Pending:** ${approvals.length} actions awaiting human confirmation\n• **Cumulative AI Savings:** **₹${totalSavings.toLocaleString("en-IN")}** across ${agents.length} autonomous agents\n\nAsk me about *"OOS ad spend"*, *"PO discrepancies"*, or *"pending approvals"* for a deep dive.`;
     }
 
     return NextResponse.json({ reply, mode: "DETERMINISTIC_DB" });

@@ -21,7 +21,7 @@ export default function CopilotPage() {
     {
       role: "assistant",
       content:
-        "Hello! I'm your ThreeArrow AI Operations Copilot. I'm connected directly to your live Order-to-Cash POs, Q-Commerce dark-store stock telemetry, and HITL Approval Queue. What would you like to inspect?",
+        "Hello! I'm your COMMERCEOS AI Operations Copilot. I'm connected directly to your live Order-to-Cash POs, Q-Commerce dark-store stock telemetry, and HITL Approval Queue. What would you like to inspect?",
     },
   ]);
   const [input, setInput] = useState("");
@@ -84,7 +84,7 @@ export default function CopilotPage() {
               >
                 {msg.role === "assistant" && (
                   <div className="flex items-center gap-1.5 text-[11px] font-mono font-semibold text-emerald-700 mb-1">
-                    <Sparkles className="h-3.5 w-3.5" /> THREEARROW COPILOT
+                    <Sparkles className="h-3.5 w-3.5" /> COMMERCEOS COPILOT
                   </div>
                 )}
                 {msg.content}

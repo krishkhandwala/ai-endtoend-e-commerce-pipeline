@@ -1,12 +1,12 @@
-# ThreeArrow — Agentic Commerce & AI Operations Platform
+# COMMERCEOS — Agentic Commerce & AI Operations Platform
 
-A production-grade, end-to-end replication of **ThreeArrow (`threearrow.si`)** — an Agentic Commerce & AI Operations OS built for D2C brands, distributors, and quick-commerce teams across India, GCC, and Southeast Asia.
+A production-grade, end-to-end replication of **COMMERCEOS (`COMMERCEOS.si`)** — an Agentic Commerce & AI Operations OS built for D2C brands, distributors, and quick-commerce teams across India, GCC, and Southeast Asia.
 
 ## Core Modules
 
 1. **Operations Hub (`/dashboard`)**: Live executive telemetry, AI savings generated, pending Human-in-the-Loop (HITL) approvals, O2C claimable discrepancies, OOS ad spend at risk, and real-time immutable audit feed.
 2. **Order-to-Cash Automation (`/order-to-cash`)**: AI Purchase Order (PO) parser & ingestion for Blinkit, Zepto, Swiggy Instamart, Amazon, and Flipkart; 3-way matching (PO → GRN → Invoice → Payout); discrepancy detection; and ERP voucher sync (Tally Prime, SAP B1, Zoho Books).
-3. **ThreeArrow Ads & Q-Commerce Intelligence (`/ads-intelligence`)**: Live dark-store pincode availability monitoring, OOS Ad-Guard (pauses ad spend when stock drops below threshold), competitor pricing, buy-box ownership, and share-of-search tracking.
+3. **COMMERCEOS Ads & Q-Commerce Intelligence (`/ads-intelligence`)**: Live dark-store pincode availability monitoring, OOS Ad-Guard (pauses ad spend when stock drops below threshold), competitor pricing, buy-box ownership, and share-of-search tracking.
 4. **AI Agents & SOP Studio (`/agents`)**: 5 autonomous agents (`PO-Parser`, `3-Way Reconciliation & Claims`, `OOS Ad-Guard`, `Competitor Price & Share-of-Search`, `Courier NDR & RTO Prevention`) with codified step-by-step SOPs, on-demand execution, and pause/resume controls.
 5. **Human-in-the-Loop Governance (`/approvals`)**: Every financial or customer-facing agent action pauses for explicit human confirmation. Approving executes the downstream mutation (pausing ads, raising claims, syncing ERP) and writes to the immutable audit trail.
 6. **Existing Stack Connectors (`/integrations`)**: Least-privilege connectors for Tally Prime, SAP Business One, Shopify Plus, Unicommerce, Blinkit, Zepto, Amazon Seller Central, WhatsApp Business, Google Sheets, and Zoho Books.

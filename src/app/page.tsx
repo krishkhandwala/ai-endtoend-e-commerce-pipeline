@@ -25,7 +25,7 @@ const scenarios = [
       "Cross-checked Blinkit Ads API: campaign burning ₹18,500/day at 1.2x ROAS",
       "Paused execution → Sent 1-click WhatsApp approval to Growth Lead",
     ],
-    whatsappTitle: "ThreeArrow OOS Guard",
+    whatsappTitle: "COMMERCEOS OOS Guard",
     whatsappBody:
       "Whey Isolate 1kg is 82% OOS in Bengaluru Blinkit pods while spending ₹18,500/day. Pause Sponsored Ads until replenishment PO #BL-9082 lands?",
     cta: "Approve Ad Pause",
@@ -41,7 +41,7 @@ const scenarios = [
       "Attached signed POD & calculated ₹59,500 short-supply claim packet",
       "Paused execution → Queued dispute filing for Finance Lead sign-off",
     ],
-    whatsappTitle: "ThreeArrow Finance Ops",
+    whatsappTitle: "COMMERCEOS Finance Ops",
     whatsappBody:
       "Short-supply gap of ₹59,500 detected on Blinkit PO #BL-9082 (170 units). POD verified. File dispute claim on Blinkit Partner Portal?",
     cta: "Approve ₹59,500 Claim",
@@ -57,7 +57,7 @@ const scenarios = [
       "Drafted localized WhatsApp address re-confirmation for 18 buyers",
       "Paused execution → Awaiting Ops Manager confirmation before send",
     ],
-    whatsappTitle: "ThreeArrow Logistics",
+    whatsappTitle: "COMMERCEOS Logistics",
     whatsappBody:
       "18 high-risk COD orders flagged as 'Customer Unreachable' today. Dispatch automated WhatsApp slot re-confirmation?",
     cta: "Approve Outreach",
@@ -88,9 +88,9 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="h-8 w-8 rounded-lg bg-[#111315] text-white flex items-center justify-center font-bold text-xs tracking-tighter">
-              3A.
+              CO.
             </div>
-            <span className="font-semibold tracking-tight text-[#111315]">ThreeArrow</span>
+            <span className="font-semibold tracking-tight text-[#111315]">COMMERCEOS</span>
             <span className="hidden sm:inline-block text-[11px] font-mono px-2 py-0.5 rounded-full bg-white border border-[#e6e4dc] text-[#5a5f66]">
               Agentic Commerce OS
             </span>
@@ -130,7 +130,7 @@ export default function LandingPage() {
             </h1>
 
             <p className="text-base sm:text-lg text-[#4b5057] leading-relaxed max-w-xl">
-              ThreeArrow deploys AI agents directly on top of your existing ERP, OMS, and
+              COMMERCEOS deploys AI agents directly on top of your existing ERP, OMS, and
               Quick-Commerce portals. Reconcile POs, stop OOS ad waste, and approve every rupee
               moved via WhatsApp or the Command Center.
             </p>

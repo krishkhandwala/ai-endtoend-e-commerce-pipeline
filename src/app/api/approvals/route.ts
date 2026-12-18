@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
       data: {
         status: decision,
         reviewedBy,
-        reviewNote: reviewNote || (decision === "APPROVED" ? "Approved & executed via ThreeArrow HITL" : "Rejected by reviewer"),
+        reviewNote: reviewNote || (decision === "APPROVED" ? "Approved & executed via COMMERCEOS HITL" : "Rejected by reviewer"),
         reviewedAt: new Date(),
       },
     });
