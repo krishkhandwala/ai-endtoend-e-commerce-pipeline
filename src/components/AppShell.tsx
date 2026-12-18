@@ -16,6 +16,11 @@ import {
   Command,
   ArrowUpRight,
   X,
+  BarChart3,
+  Package,
+  Truck,
+  Webhook,
+  Sliders,
 } from "lucide-react";
 
 const navGroups = [
@@ -25,6 +30,7 @@ const navGroups = [
       { href: "/dashboard", label: "Command Center", icon: LayoutGrid },
       { href: "/approvals", label: "HITL Approvals", icon: ShieldCheck, badge: "Live" },
       { href: "/copilot", label: "Ops Copilot", icon: Sparkles },
+      { href: "/analytics", label: "Financial P&L", icon: BarChart3 },
     ],
   },
   {
@@ -32,12 +38,16 @@ const navGroups = [
     items: [
       { href: "/order-to-cash", label: "Order-to-Cash", icon: FileSpreadsheet },
       { href: "/ads-intelligence", label: "Q-Commerce Ads Guard", icon: Activity },
+      { href: "/inventory", label: "Inventory & Replenish", icon: Package },
+      { href: "/logistics", label: "Courier NDR & RTO", icon: Truck },
       { href: "/agents", label: "Agent SOP Studio", icon: Bot },
     ],
   },
   {
-    label: "Infrastructure",
+    label: "Governance & Infra",
     items: [
+      { href: "/policies", label: "Guardrail Policies", icon: Sliders },
+      { href: "/webhooks", label: "Webhook Playground", icon: Webhook },
       { href: "/integrations", label: "Stack Connectors", icon: Plug },
       { href: "/audit-log", label: "Audit Ledger", icon: ScrollText },
     ],

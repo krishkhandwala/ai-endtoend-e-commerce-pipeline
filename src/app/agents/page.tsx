@@ -3,7 +3,29 @@
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { formatINR, formatRelativeTime } from "@/lib/format";
-import { Bot, Play, Pause, CheckCircle2, ShieldCheck, Loader2 } from "lucide-react";
+import { Bot, Play, Pause, CheckCircle2, ShieldCheck, Loader2, Terminal } from "lucide-react";
+
+type TraceStep = {
+  step: number;
+  type: string;
+  toolName: string;
+  input: Record<string, unknown>;
+  output: Record<string, unknown>;
+  latencyMs: number;
+};
+
+type AgentRun = {
+  id: string;
+  agentSlug: string;
+  trigger: string;
+  status: string;
+  modelUsed: string;
+  durationMs: number;
+  tokensUsed: number;
+  summary: string;
+  traceJson: string;
+  createdAt: string;
+};
 
 type Agent = {
   id: string;
@@ -18,12 +40,13 @@ type Agent = {
   runsCount: number;
   savingsGenerated: number;
   lastRunAt: string | null;
+  runs?: AgentRun[];
 };
 
 export default function AgentsPage() {
   const [agents, setAgents] = useState<Agent[]>([]);
   const [busySlug, setBusySlug] = useState<string | null>(null);
-  const [runOutput, setRunOutput] = useState<string | null>(null);
+  const [activeRun, setActiveRun] = useState<AgentRun | null>(null);
 
   async function loadAgents() {
     const res = await fetch("/api/agents");
@@ -37,7 +60,6 @@ export default function AgentsPage() {
 
   async function triggerAction(slug: string, action: "RUN" | "TOGGLE_STATUS") {
     setBusySlug(slug);
-    setRunOutput(null);
     try {
       const res = await fetch("/api/agents", {
         method: "POST",
@@ -45,28 +67,78 @@ export default function AgentsPage() {
         body: JSON.stringify({ slug, action }),
       });
       const json = await res.json();
-      if (json.summary) setRunOutput(json.summary);
+      if (json.run) {
+        setActiveRun(json.run);
+      }
       await loadAgents();
     } finally {
       setBusySlug(null);
     }
   }
 
+  const parsedTrace: TraceStep[] = activeRun ? JSON.parse(activeRun.traceJson || "[]") : [];
+
   return (
     <AppShell
-      title="Agent SOP Studio"
-      subtitle="Autonomous digital labor codified into auditable step-by-step SOPs"
+      title="Agent SOP Studio & Tool-Call Runtime"
+      subtitle="Run autonomous agents on demand and inspect every live tool call, guardrail check, and latency trace"
     >
       <div className="space-y-6">
-        {runOutput && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900">
-            <strong>Agent Execution Complete:</strong> {runOutput}
+        {/* Live Tool-Call Execution Trace Inspector */}
+        {activeRun && (
+          <div className="rounded-2xl border border-[#111315] bg-white p-6 space-y-4 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eceae2] pb-3">
+              <div className="flex items-center gap-2 text-xs font-mono font-semibold text-[#111315]">
+                <Terminal className="h-4 w-4 text-emerald-700" />
+                LIVE EXECUTION TRACE · {activeRun.agentSlug}
+              </div>
+              <div className="flex items-center gap-3 text-[11px] font-mono text-[#5a5f66]">
+                <span>Model: {activeRun.modelUsed}</span>
+                <span>{activeRun.durationMs}ms</span>
+                <span>{activeRun.tokensUsed} tokens</span>
+                <button
+                  onClick={() => setActiveRun(null)}
+                  className="text-[#111315] underline"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+
+            <p className="text-xs font-medium text-[#111315] bg-emerald-50 border border-emerald-200 rounded-lg px-3.5 py-2.5">
+              {activeRun.summary}
+            </p>
+
+            <div className="space-y-2.5">
+              {parsedTrace.map((t) => (
+                <div
+                  key={t.step}
+                  className="rounded-xl border border-[#e6e4dc] bg-[#faf9f6] p-3.5 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between text-[11px] font-mono">
+                    <span className="font-semibold text-[#111315]">
+                      #{t.step} [{t.type}] → {t.toolName}()
+                    </span>
+                    <span className="text-[#6e737b]">{t.latencyMs}ms</span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px] font-mono">
+                    <pre className="bg-white border border-[#eceae2] rounded-lg p-2 overflow-x-auto text-[#4b5057]">
+                      in: {JSON.stringify(t.input)}
+                    </pre>
+                    <pre className="bg-white border border-[#eceae2] rounded-lg p-2 overflow-x-auto text-emerald-800">
+                      out: {JSON.stringify(t.output)}
+                    </pre>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {agents.map((agent) => {
             const steps: string[] = JSON.parse(agent.sopStepsJson || "[]");
+            const latestRun = agent.runs?.[0];
             return (
               <div
                 key={agent.id}
@@ -125,12 +197,20 @@ export default function AgentsPage() {
                     </div>
                     {agent.requiresApproval && (
                       <span className="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-amber-700">
-                        <ShieldCheck className="h-3.5 w-3.5" /> HITL Guarded
+                        <ShieldCheck className="h-3.5 w-3.5" /> HITL
                       </span>
                     )}
                   </div>
 
                   <div className="flex items-center gap-2">
+                    {latestRun && (
+                      <button
+                        onClick={() => setActiveRun(latestRun)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#f6f5f0] hover:bg-[#eceae2] text-[#111315] text-xs font-medium border border-[#e6e4dc]"
+                      >
+                        <Terminal className="h-3 w-3" /> Trace
+                      </button>
+                    )}
                     <button
                       disabled={busySlug === agent.slug}
                       onClick={() => triggerAction(agent.slug, "RUN")}
